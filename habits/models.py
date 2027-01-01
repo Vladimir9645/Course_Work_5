@@ -23,21 +23,26 @@ class Habit(models.Model):
     is_public = models.BooleanField(default=False, help_text="Публичность")
 
     def clean(self):
+        # У приятной привычки не может быть вознаграждения или связанной привычки
         if self.is_pleasant:
             if self.reward:
                 raise ValidationError("Приятная привычка не может иметь вознаграждения.")
             if self.linked_habit:
                 raise ValidationError("Приятная привычка не может иметь связанной привычки.")
 
+        # Нельзя одновременно указать связанную привычку и вознаграждение
         if self.linked_habit and self.reward:
-            raise ValidationError("Нельзя одновременно указать и связанную привычку, и вознаграждение.")
+            raise ValidationError("Нельзя одновременно указать связанную привычку и вознаграждение.")
 
+        # В связанные могут попадать только приятные привычки
         if self.linked_habit and not self.linked_habit.is_pleasant:
             raise ValidationError("Связанная привычка должна быть приятной.")
 
+        # Время выполнения не больше 120 секунд
         if self.duration_seconds > 120:
             raise ValidationError("Время выполнения не может превышать 120 секунд.")
 
+        # Не реже 1 раза в 7 дней
         if not (1 <= self.periodicity <= 7):
             raise ValidationError("Периодичность должна быть от 1 до 7 дней.")
 
